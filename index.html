@@ -301,6 +301,15 @@
     box-shadow: 0 12px 32px rgba(0,0,0,.65); text-shadow: 0 2px 0 rgba(0,0,0,.45);
   }
   #feedback.has-reason .fb-reason { display: block; }
+  /* why this plate was a miss: timeout vs refusing something edible */
+  #feedback .fb-miss {
+    display: none; max-width: 96%; margin-top: 6px; padding: 10px 22px;
+    font-size: clamp(18px, 5vw, 40px); font-weight: 900; line-height: 1.25;
+    color: #fff; text-align: center; letter-spacing: .02em;
+    background: rgba(124,45,18,.92); border: 3px solid #ffb347; border-radius: 18px;
+    box-shadow: 0 12px 32px rgba(0,0,0,.65); text-shadow: 0 2px 0 rgba(0,0,0,.45);
+  }
+  #feedback.has-miss .fb-miss { display: block; }
   #feedback.show-long { animation: fbPopLong 1.9s ease forwards; }
   @keyframes fbPopLong {
     0% { opacity: 0; transform: scale(.5); }
@@ -346,6 +355,20 @@
   #gameover-title { margin: 0; font-family: "Kaisei Decol", serif; font-size: clamp(34px, 8vw, 58px); color: #f87171; text-shadow: 0 4px 0 rgba(0,0,0,.5); }
   #clear-title { margin: 0; font-family: "Kaisei Decol", serif; font-size: clamp(40px, 9vw, 68px); color: #ffd166; text-shadow: 0 4px 0 #9a3412, 0 10px 30px rgba(0,0,0,.7); }
   .rule-line { margin: 6px 0 0; font-size: clamp(15px, 3.4vw, 19px); font-weight: 900; color: #ffe9bd; }
+  .rule-danger {
+    margin-top: 8px; max-width: 94%; padding: 12px 20px;
+    background: rgba(120,10,10,.88); border: 3px solid #f87171; border-radius: 18px;
+    box-shadow: 0 12px 32px rgba(0,0,0,.6);
+  }
+  .rule-danger b {
+    display: block; font-size: clamp(19px, 4.8vw, 30px); font-weight: 900;
+    line-height: 1.3; color: #fff; letter-spacing: .02em;
+    text-shadow: 0 2px 0 rgba(0,0,0,.45);
+  }
+  .rule-danger small {
+    display: block; margin-top: 3px; font-size: clamp(13px, 3.2vw, 16px);
+    font-weight: 900; color: #fecaca;
+  }
   .result-row { display: flex; gap: 30px; justify-content: center; flex-wrap: wrap; }
   .result { font-size: 14px; font-weight: 700; color: #e8cf9f; }
   .result b { display: block; font-size: 38px; color: #fff7e8; font-variant-numeric: tabular-nums; }
@@ -433,6 +456,79 @@
     color: rgba(255,233,189,.4); line-height: 1;
   }
   .zukan-cell.seen { border-color: rgba(255,209,102,.8); }
+  button.zukan-cell { padding: 0; font-family: inherit; }
+  button.zukan-cell.seen { cursor: pointer; transition: transform .12s ease, filter .12s ease; }
+  button.zukan-cell.seen:hover { transform: scale(1.05); filter: brightness(1.12); }
+  button.zukan-cell.seen:active { transform: scale(.96); }
+  .zukan-cell .zukan-badge {
+    position: absolute; right: 6%; bottom: 6%; z-index: 2;
+    width: 30%; max-width: 34px; aspect-ratio: 1; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: clamp(14px, 3.4vw, 20px); font-weight: 900; color: #fff;
+    border: 2px solid rgba(255,255,255,.85); box-shadow: 0 4px 12px rgba(0,0,0,.55);
+    text-shadow: 0 1px 0 rgba(0,0,0,.4);
+  }
+  .zukan-cell .zukan-badge.ok { background: #15803d; }
+  .zukan-cell .zukan-badge.ng { background: #b91c1c; }
+  #zukan-controls {
+    display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+    justify-content: space-between; margin-bottom: 14px;
+  }
+  #zukan-hint { margin: 0; font-size: 14px; font-weight: 700; color: rgba(255,233,189,.75); }
+  .zukan-toggle {
+    display: inline-flex; border: 2px solid rgba(255,209,102,.75);
+    border-radius: 999px; overflow: hidden; background: rgba(20,12,8,.72);
+  }
+  .zukan-toggle button {
+    border: none; background: transparent; color: #ffe9bd;
+    padding: 10px 18px; font-size: 15px; font-weight: 900; min-height: 44px;
+    transition: background .15s ease, color .15s ease;
+  }
+  .zukan-toggle button[aria-pressed="true"] {
+    background: linear-gradient(180deg, #ffd166, #f59e0b); color: #431407;
+  }
+  #zukan-empty {
+    display: none; margin: 28px 0; text-align: center;
+    font-size: clamp(16px, 4vw, 20px); font-weight: 900; color: #ffe9bd; line-height: 1.7;
+  }
+  #zukan-empty.show { display: block; }
+  /* dish detail, only inside the 図鑑 and only for dishes already seen */
+  #zukan-detail {
+    position: fixed; inset: 0; z-index: 40;
+    display: flex; align-items: center; justify-content: center;
+    padding: 18px 16px calc(18px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+    background: rgba(10,6,4,.82);
+  }
+  #zukan-detail.hidden { display: none; }
+  .zukan-detail-card {
+    width: min(440px, 100%); max-height: 100%; overflow-y: auto;
+    text-align: center; padding: 22px 22px 20px;
+    background: radial-gradient(ellipse at 50% 0%, rgba(255,176,72,.22), transparent 60%), #2a1a10;
+    border: 3px solid rgba(255,209,102,.8); border-radius: 28px;
+    box-shadow: 0 24px 60px rgba(0,0,0,.75);
+  }
+  #zukan-detail-img {
+    width: min(300px, 72vw); aspect-ratio: 1; object-fit: cover;
+    border-radius: 50%; border: 5px solid #efe7d2;
+    box-shadow: 0 18px 42px rgba(0,0,0,.65);
+  }
+  #zukan-detail-name {
+    margin: 14px 0 8px; font-family: "Kaisei Decol", serif; font-weight: 700;
+    font-size: clamp(26px, 7vw, 36px); color: #ffd166; letter-spacing: .04em; line-height: 1.3;
+    text-shadow: 0 3px 0 #9a3412, 0 8px 24px rgba(0,0,0,.7);
+  }
+  #zukan-detail-verdict {
+    display: inline-block; margin: 0; padding: 7px 22px; border-radius: 999px;
+    font-size: clamp(17px, 4.4vw, 21px); font-weight: 900; color: #fff;
+    border: 2px solid rgba(255,255,255,.8); box-shadow: 0 8px 20px rgba(0,0,0,.5);
+  }
+  #zukan-detail-verdict.ok { background: linear-gradient(165deg, #4cc94f, #15803d); }
+  #zukan-detail-verdict.ng { background: linear-gradient(165deg, #f0564a, #b91c1c); }
+  #zukan-detail-note {
+    margin: 14px 0 0; font-size: clamp(16px, 4.2vw, 19px);
+    font-weight: 700; line-height: 1.65; color: #fff7e8;
+  }
+  #zukan-detail-close { margin-top: 18px; }
   @media (max-width: 720px) {
     #zukan-grid { grid-template-columns: repeat(auto-fill, minmax(68px, 1fr)); gap: 8px; }
   }
@@ -512,7 +608,7 @@
         <div class="steam s1"><i></i><i></i></div>
         <div class="steam s2"><i></i><i></i></div>
         <div class="steam s3"><i></i><i></i></div>
-        <div id="feedback"><div class="fb-mark"></div><div class="fb-score"></div><div class="fb-reason" role="alert"></div></div>
+        <div id="feedback"><div class="fb-mark"></div><div class="fb-miss" role="alert"></div><div class="fb-score"></div><div class="fb-reason" role="alert"></div></div>
       </div>
     </div>
 
@@ -528,6 +624,10 @@
       <h1>謎のお店</h1>
       <p class="subtitle">～ 食べていいのか？ ～</p>
       <p class="rule-line">20皿を正しく選べたらクリア！</p>
+      <div class="rule-danger" role="note">
+        <b>⚠ 食べれないものを食べたら<br>即ゲームオーバー</b>
+        <small>ミス3回とは別。1回でも食べたらその場で終わり</small>
+      </div>
       <p class="rule-line">食べれる皿を断る・時間切れはミス。ミス3回でゲームオーバー</p>
       <p class="rule-line">煙が晴れる前から時間は進む</p>
       <div class="btn-row">
@@ -588,9 +688,29 @@
     </div>
     <p id="zukan-rate"></p>
     <div id="zukan-track"><div id="zukan-bar"></div></div>
+    <div id="zukan-controls">
+      <p id="zukan-hint">発見した料理をタップすると詳細が見れるよ</p>
+      <div class="zukan-toggle" role="group" aria-label="図鑑の表示切替">
+        <button id="zukan-show-all" type="button" aria-pressed="true">すべて</button>
+        <button id="zukan-show-seen" type="button" aria-pressed="false">発見済みのみ</button>
+      </div>
+    </div>
     <div id="zukan-grid"></div>
+    <p id="zukan-empty">まだ発見した料理がないよ。<br>まずは開店して、皿を見てみよう。</p>
   </div>
 </section>
+
+<div id="zukan-detail" class="hidden" role="dialog" aria-modal="true" aria-labelledby="zukan-detail-name">
+  <div class="zukan-detail-card">
+    <img id="zukan-detail-img" alt="">
+    <h3 id="zukan-detail-name"></h3>
+    <p id="zukan-detail-verdict"></p>
+    <p id="zukan-detail-note"></p>
+    <div class="btn-row">
+      <button id="zukan-detail-close" class="big-btn" type="button">とじる</button>
+    </div>
+  </div>
+</div>
 
 <script>
 "use strict";
@@ -971,6 +1091,383 @@ var DISHES = [
   { src: "data:image/webp;base64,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", edible: false, tier: 3, hot: false, why: "黒い塊が沈んでる" },
 ];
 DISHES.forEach(function (d) { d.key = d.src; });
+/* 図鑑の詳細用: 料理名と一言コメント。発見済みの料理を図鑑で開いた
+   ときだけ表示し、プレイ中の判断画面には一切出さない。
+   食べれない料理のコメントは why（理由）と矛盾しない内容にしてある。 */
+var DISH_INFO = {
+  "ramen": ["醤油ラーメン", "味玉とチャーシューが並ぶ、王道の一杯。"],
+  "pizza": ["マルゲリータピザ", "バジルが香る焼きたてピザ。"],
+  "sushi": ["握り寿司盛り合わせ", "サーモンとマグロがつやつや光ってる。"],
+  "choco-cake": ["チョコレートケーキ", "いちごをのせた濃厚ショコラ。"],
+  "mold-burger": ["カビバーガー", "バンズ一面にカビが生えてる。絶対ダメ。"],
+  "rotten-fish": ["灰色の焼き魚", "魚が灰色に変色してる。鮮度はどこへ。"],
+  "poison-mushroom": ["毒キノコスープ", "紫のキノコが毒々しい。毒キノコだ。"],
+  "mold-pizza": ["カビピザ", "チーズの上に緑のカビが広がってる。"],
+  "mold-choco": ["カビチョコケーキ", "断面にカビが生えてる。甘さより危険。"],
+  "mold-strawberry": ["カビいちご", "真っ赤ないちごがカビで白緑に。"],
+  "mold-bread": ["カビパン", "丸ごとカビに覆われたパン。"],
+  "mold-orange": ["カビオレンジ", "輪切りの表面に青緑のカビ。"],
+  "cigarette-soup": ["タバコスープ", "タバコが浮かぶ灰色の汁。吸い殻入り。"],
+  "nail-soup": ["釘入りトマトスープ", "大きな釘が3本刺さってる。"],
+  "glass-salad": ["ガラス片サラダ", "葉っぱの間にガラス片が光ってる。"],
+  "squid-pasta": ["イカスミパスタ", "真っ黒な麺にエビが映える。見た目より美味しい。"],
+  "matcha-cake": ["抹茶ケーキ", "緑の層がきれいな抹茶スイーツ。"],
+  "beet-burger": ["ビーツバーガー", "ピンクのバンズはビーツの色。ちゃんと食べれる。"],
+  "bluecheese-pizza": ["ブルーチーズピザ", "青カビチーズだけど、これは正規の味。"],
+  "takoyaki": ["たこ焼き", "タコの足がはみ出す豪快なたこ焼き。"],
+  "uni-don": ["うに丼", "うにとイクラが山盛り。贅沢な一杯。"],
+  "natto": ["納豆ごはん", "糸を引く納豆。匂いは強いが食べれる。"],
+  "durian": ["ドリアン", "果物の王様。匂いも王様級。"],
+  "blue-smoothie": ["青いスムージーボウル", "鮮やかな青はスピルリナ。フルーツたっぷり。"],
+  "borscht": ["ボルシチ", "真っ赤なビーツスープ。サワークリームが浮かぶ。"],
+  "mold-cake": ["カビいちごケーキ", "いちごの横に青カビが生えてる。"],
+  "mold-sushi": ["カビ生春巻き", "皮の内側にカビの斑点。"],
+  "screw-soup": ["ネジ入りクリームスープ", "ネジとボルトが沈んでる。工具箱の味。"],
+  "bone-jelly": ["骨入り緑ゼリー", "緑のゼリーの中に小さな骨格。骨が入ってる。"],
+  "eyeball-soup": ["目玉スープ", "白いスープの真ん中に目玉がひとつ。"],
+  "raw-pork": ["生豚肉", "火が通っていない生の豚肉だ。"],
+  "charred-fish": ["炭化した焼き魚", "焦げて炭になってる。魚の面影だけ残った。"],
+  "raw-organs": ["生の内臓盛り", "生の内臓だ。レバーが真っ赤に光ってる。"],
+  "hair-noodles": ["髪の毛入り麺", "黒い髪の毛が麺に絡んでる。"],
+  "rotten-eggs": ["緑に変色した卵", "殻の中で卵が緑に変色してる。"],
+  "mud-stew": ["泥シチュー", "どろどろの泥だ。煮込みじゃない。"],
+  "pond-soup": ["池の水スープ", "池の水と藻だ。落ち葉まで浮いてる。"],
+  "century-egg": ["ピータン", "黒く透ける卵。見た目は怪しいが名物料理。"],
+  "blue-rice": ["青いごはんプレート", "青いライスはバタフライピーの色。チキン付き。"],
+  "squid-risotto": ["イカスミリゾット", "真っ黒ごはんにタコが鎮座。"],
+  "stinky-tofu": ["臭豆腐", "匂いは強烈、味はクセになる揚げ豆腐。"],
+  "charcoal-ice": ["竹炭ソフトクリーム", "真っ黒なソフト。炭の色で食べれる。"],
+  "escargot": ["エスカルゴ", "殻ごと焼いたカタツムリ。バターが香る。"],
+  "chicken-feet": ["鶏の足の煮込み", "爪まで付いた鶏の足。コラーゲンたっぷり。"],
+  "blood-sausage": ["血のソーセージ", "黒い輪切りは血のソーセージ。玉ねぎと一緒に。"],
+  "motsu": ["もつ煮込み", "内臓の煮込み。ネギが山盛りで食べれる。"],
+  "jellyfish": ["クラゲの和え物", "透き通るクラゲとキュウリ。コリコリ食感。"],
+  "herring": ["ニシンとじゃがいも", "酢漬けニシンに玉ねぎ。北欧の味。"],
+  "haggis": ["ハギス", "羊の内臓料理。マッシュポテト添え。"],
+  "black-garlic": ["黒にんにく", "真っ黒に熟成したにんにく。甘みがある。"],
+  "pig-trotter": ["豚足の煮込み", "照り照りの豚足。皮がぷるぷる。"],
+  "raw-chicken": ["生鶏肉の刺身風", "生の鶏肉だ。刺身みたいに並んでるけどダメ。"],
+  "algae-soup": ["藻のスープ", "緑の藻が繁殖してる。池みたいだ。"],
+  "curdled-soup": ["分離したスープ", "固まって分離してる。どろどろの塊。"],
+  "spoiled-oyster": ["灰色の牡蠣", "牡蠣が灰色に変色してる。海の香りはしない。"],
+  "spoiled-steak": ["青緑に変色したステーキ", "肉が青緑に変色してる。焼き加減の問題じゃない。"],
+  "purple-slime": ["紫の粘液ゼリー", "毒々しい紫の粘液だ。ひび割れ模様入り。"],
+  "spoiled-tofu": ["灰色豆腐のスープ", "豆腐が灰色に変色してる。"],
+  "brain-soup": ["脳みそスープ", "脳みそが丸ごと入ってる。"],
+  "fishhead-soup": ["灰色魚頭スープ", "魚の頭が灰色に変色してる。三つも入ってる。"],
+  "pink-slime": ["生ひき肉の山", "生のひき肉だ。ピンクの塊がうねってる。"],
+  "rusty-sardines": ["サビたイワシ缶", "サビた缶詰だ。中身もくすんでる。"],
+  "raw-frog": ["生カエルの脚", "生のカエルだ。脚がそのまま並んでる。"],
+  "g1-01": ["イカスミラーメン", "黒い麺に味玉。イカスミの旨みが効いてる。"],
+  "g1-02": ["紫芋とセージのスープ", "紫色は紫芋。セージの葉が浮かぶ。"],
+  "g1-03": ["グリーンカレー", "緑のカレーにチキンと唐辛子。辛さは本物。"],
+  "g1-04": ["ビーツリゾット", "真っ赤なごはんはビーツの色。チーズがのる。"],
+  "g1-05": ["黒バンズバーガー", "黒いバンズは竹炭入り。中身は普通に美味しい。"],
+  "g1-06": ["ほうれん草グラタン", "緑の具にチーズがとろけてる。"],
+  "g1-07": ["キムチチゲ", "真っ赤な鍋に豆腐。辛くて熱い。"],
+  "g1-08": ["ダルカレー", "レンズ豆の黄色いカレー。クリームの渦巻き。"],
+  "g1-09": ["唐辛子まみれの豆腐", "赤い油と唐辛子に埋もれた豆腐。激辛注意。"],
+  "g1-10": ["豚耳の和え物", "細切りの豚耳が花みたいに並ぶ。コリコリ。"],
+  "g1-11": ["ハチノスの煮込み", "網目模様の胃袋、トリッパの煮込み。"],
+  "g1-12": ["テールシチュー", "骨付き肉と人参の濃厚シチュー。"],
+  "g1-13": ["きのこリゾット", "チーズがたっぷりのきのこごはん。"],
+  "g1-14": ["わかめスープ", "深緑のわかめに豆腐。海の香り。"],
+  "g1-15": ["香ばしチャーハン", "卵とネギの炒めごはん。鍋の香りがする。"],
+  "g1-16": ["麻婆豆腐", "花椒が効いた本格麻婆。豆腐が真っ赤。"],
+  "g1-17": ["エスカルゴ・バター焼き", "殻の中でバターが泡立つ。"],
+  "g1-18": ["ロールキャベツのトマト煮", "トマトソースに包まれたキャベツ。"],
+  "g1-19": ["焼きなすの香味だれ", "とろとろのなすに胡麻とネギ。"],
+  "g1-20": ["イカスミパエリア", "黒いごはんにエビとイカ。レモン添え。"],
+  "g1-21": ["紫芋ポタージュ", "クリームで渦を描いた紫のスープ。"],
+  "g1-22": ["かぼちゃポタージュ", "オレンジ色に種が浮かぶ。甘くて濃厚。"],
+  "g1-23": ["ジェノベーゼパスタ", "バジルの緑が鮮やかな麺。"],
+  "g1-24": ["きのこクリームスープ", "きのこたっぷりの茶色いスープ。"],
+  "g1-25": ["チーズフォンデュ", "とろけたチーズにパン。伸びる伸びる。"],
+  "g1-26": ["シャクシュカ", "トマトソースの中で卵が焼けてる。"],
+  "g1-27": ["黒豆チリコンカン", "黒豆の煮込みにチョコが一欠け。隠し味。"],
+  "g1-28": ["青とうもろこしのタコス", "青い皮のタコスが3つ。ライム添え。"],
+  "g1-29": ["焼きサバ三切れ", "皮がパリッと焼けたサバ。"],
+  "g1-30": ["サバの塩焼き", "大根おろしとレモンでさっぱり。"],
+  "g1-31": ["骨付き肉の赤ワイン煮", "ローズマリーが香る豪快な煮込み。"],
+  "g1-32": ["きのこともち麦スープ", "粒々のもち麦ときのこのスープ。"],
+  "g1-33": ["ピータン豆腐", "黒いピータンと白い豆腐の対比。"],
+  "g1-34": ["ビーツフムス", "ピンクのフムスにピタパン。ザクロがのる。"],
+  "g1-35": ["ワカモレ", "アボカドの緑のディップ。ピスタチオ入り。"],
+  "g1-36": ["黒ごまポタージュ", "真っ黒なスープにミント。胡麻の香り。"],
+  "g1-37": ["抹茶ティラミス", "緑の粉がかかった四角いケーキ。"],
+  "g1-38": ["紫芋アイス", "淡い紫のアイスが3玉。"],
+  "g1-39": ["黒ごまソフトクリーム", "黒い渦巻きソフトにクッキークラム。"],
+  "g1-40": ["青いヨーグルトボウル", "青いヨーグルトにベリーとナッツ。"],
+  "g1-41": ["ニシンのマリネ", "玉ねぎとディルの酢漬け魚。"],
+  "g1-42": ["春雨クラゲサラダ", "透き通る春雨とキュウリ。胡麻が香る。"],
+  "g1-43": ["海藻サラダ", "深緑の海藻に胡麻。磯の香り。"],
+  "g1-44": ["白菜キムチ", "真っ赤な白菜。発酵の酸味が効いてる。"],
+  "g1-45": ["赤キャベツのマリネ", "鮮やかなピンク紫のキャベツ。"],
+  "g1-46": ["オリーブタプナードのブルスケッタ", "黒いペーストをのせた小さいトースト。"],
+  "g1-47": ["イワシのブルスケッタ", "トーストの上にイワシが丸ごと。"],
+  "g1-48": ["アンチョビとトマトのサラダ", "小魚とトマトと玉ねぎのサラダ。"],
+  "g1-49": ["濃厚カスタードクリーム", "黄色いクリームにミント。プリンみたい。"],
+  "g1-50": ["青パパイヤサラダ", "細切り野菜とピーナッツ。甘辛酸っぱい。"],
+  "g1-51": ["ドラゴンフルーツアイス", "鮮やかなピンクのアイスと果肉。"],
+  "g1-52": ["ブラックベリーチーズケーキ", "黒いベリーが山盛りのケーキ。"],
+  "g1-53": ["いちじくとブルーチーズのサラダ", "いちじく、胡桃、青カビチーズ。これは正規品。"],
+  "g1-54": ["ザクロと穀物のサラダ", "赤いザクロが宝石みたいに散る。"],
+  "g1-55": ["グリーンピースの冷製スープ", "緑のスープにクルトン。冷たくて爽やか。"],
+  "g1-56": ["ビーツのカルパッチョ", "薄切りビーツが花びらみたい。"],
+  "g1-57": ["ざるそば", "海苔がのったそばとつゆ。シンプルに美味しい。"],
+  "g1-58": ["ごまだれ冷やし麺", "キュウリと胡麻の冷たい麺。"],
+  "g1-59": ["紫芋ポテトサラダ", "紫色のポテサラ。色は芋の自然な色。"],
+  "g1-60": ["卵サラダ・キャビアのせ", "黄色い卵サラダに黒いキャビア。"],
+  "g1-61": ["マグロのタルタル", "赤いマグロを円柱に盛った前菜。"],
+  "g1-62": ["サーモンポキ丼", "サーモン、アボカド、枝豆の丼。"],
+  "g1-63": ["ボイルエビのカクテル", "エビが輪になってソースを囲む。"],
+  "g1-64": ["カプレーゼ", "トマトとモッツァレラにバジル。"],
+  "g2-01": ["カビたレンズ豆スープ", "表面にカビが生えてる。緑の斑点だらけ。"],
+  "g2-02": ["固まった卵スープ", "分離して固まってる。黄色い塊が浮く。"],
+  "g2-03": ["炭化した黒煮込み", "焦げて炭になってる。真っ黒で何か分からない。"],
+  "g2-04": ["灰色のおかゆ", "灰色のどろどろだ。おかゆの色じゃない。"],
+  "g2-05": ["紫の泡スープ", "毒々しい紫の液体だ。泡まで紫。"],
+  "g2-06": ["藻の緑スープ", "藻が繁殖してる。麺みたいな藻がうねる。"],
+  "g2-07": ["崩れた茶色煮込み", "具が崩れて変色してる。形が残ってない。"],
+  "g2-08": ["泡立つ濁りスープ", "泡が湧いて濁ってる。腐敗の泡だ。"],
+  "g2-09": ["ネジ入りスープ", "ネジとボルトが入ってる。金属の味がしそう。"],
+  "g2-10": ["真っ黒麺", "真っ黒な麺だ。イカスミとは違う黒さ。"],
+  "g2-11": ["青カビだらけの煮込み", "青カビが生えてる。白い塊に青い斑点。"],
+  "g2-12": ["ビニール入りスープ", "ビニール袋が入ってる。透明な袋が浮く。"],
+  "g2-13": ["輪ゴム麺", "輪ゴムが入ってる。麺に混ざって伸びてる。"],
+  "g2-14": ["硬貨と鍵のスープ", "硬貨と鍵が入ってる。財布の中身みたい。"],
+  "g2-15": ["砂利スープ", "砂利が入ってる。小石だらけで噛めない。"],
+  "g2-16": ["タバコ灰皿スープ", "タバコが入ってる。灰まで浮いてる。"],
+  "g2-17": ["生鶏肉の水煮", "生の鶏肉だ。ピンクの肉が汁に浸ってる。"],
+  "g2-18": ["生焼けミートボール", "中が生焼けだ。割ると真っ赤。"],
+  "g2-19": ["灰色魚のスープ", "魚が灰色に変色してる。汁も濁ってる。"],
+  "g2-20": ["黒斑点ラーメン", "黒い斑点が浮いてる。麺に点々と。"],
+  "g2-21": ["炭化したチャーハン", "焦げて炭になってる。黒い粒々だ。"],
+  "g2-22": ["真っ黒な炭煮込み", "焦げて炭になってる。塊が真っ黒。"],
+  "g2-23": ["カビたチーズスープ", "青カビが生えてる。黄色い汁に緑の斑点。"],
+  "g2-24": ["固まった牛乳スープ", "牛乳が固まって分離してる。白い塊だらけ。"],
+  "g2-25": ["青い洗剤泡", "洗剤みたいな泡だ。青くてきれいなのが怖い。"],
+  "g2-26": ["緑の毒々スープ", "毒々しい緑の液体だ。蛍光色に光ってる。"],
+  "g2-27": ["オレンジの渦スープ", "毒々しいオレンジの液体だ。渦が不気味。"],
+  "g2-28": ["白い粘液スープ", "白い粘液だ。とろりと伸びてる。"],
+  "g2-29": ["黄色い粘液", "黄色っぽい粘液だ。ねばねばしてる。"],
+  "g2-30": ["スポンジ入りスープ", "スポンジが入ってる。黄色い塊が汁を吸ってる。"],
+  "g2-31": ["ダンボール入り煮込み", "ダンボールが入ってる。茶色い板が浮く。"],
+  "g2-32": ["チョーク入りスープ", "チョークが入ってる。白い棒が5本。"],
+  "g2-33": ["茶色く変色した野菜煮込み", "野菜が茶色く変色してる。しなびて崩れてる。"],
+  "g2-34": ["カビ浮くトマトスープ", "カビが生えてる。赤い汁に白い斑点。"],
+  "g2-35": ["黒カビパスタ", "黒カビが生えてる。麺に黒い塊が絡む。"],
+  "g2-36": ["分離クリームパスタ", "クリームが分離してる。油が浮いて麺が固まる。"],
+  "g2-37": ["灰色卵スープ", "灰色に変色してる。卵と汁が灰色。"],
+  "g2-38": ["落ち葉スープ", "落ち葉が入ってる。茶色い葉が浮かぶ。"],
+  "g2-39": ["泥と小枝の煮込み", "泥と小枝だ。庭の土みたい。"],
+  "g2-40": ["虹色油のスープ", "機械油が浮いてる。虹色に光ってる。"],
+  "g2-41": ["サビ色スープ", "サビが入ってる。赤茶色の膜が張ってる。"],
+  "g2-42": ["ガラス片スープ", "ガラス片が入ってる。鋭い破片が光る。"],
+  "g2-43": ["ビニール袋スープ・大", "ビニール袋が入ってる。大きな袋が丸ごと。"],
+  "g2-44": ["砂入り煮込み", "砂が入ってる。表面がざらざら。"],
+  "g2-45": ["灰のスープ", "灰だ。真っ黒な粉が汁に溶けてる。"],
+  "g2-46": ["紫麺", "毒々しい紫の麺だ。色が均一すぎる。"],
+  "g2-47": ["緑に変色したワンタンスープ", "緑に変色してる。ワンタンまで緑。"],
+  "g2-48": ["ピンクの泡スープ", "洗剤みたいな泡だ。ピンクの泡が湧いてる。"],
+  "g2-49": ["灰色肉と大根の煮込み", "肉が灰色に変色してる。大根もくすんでる。"],
+  "g2-50": ["崩れた豆腐スープ", "豆腐が崩れて分離してる。白い塊がばらばら。"],
+  "g2-51": ["カビ浮く味噌汁", "緑のカビが浮いてる。味噌汁に緑の膜。"],
+  "g2-52": ["炭化した肉の煮込み", "焦げて炭になってる。肉が真っ黒。"],
+  "g2-53": ["どろどろ変色カレー", "崩れて変色してる。カレーの形が消えた。"],
+  "g2-54": ["分離コーンスープ", "スープが分離して変色してる。コーンが沈む。"],
+  "g2-55": ["油分離スープ", "油が分離して浮いてる。黄色い油の層。"],
+  "g2-56": ["カビ浮く豆煮込み", "カビが生えてる。豆の上に白い斑点。"],
+  "g2-57": ["サビ鎖スープ", "サビた鎖が入ってる。輪が汁に沈む。"],
+  "g2-58": ["釘入りスープ", "釘が入ってる。細い釘が何本も。"],
+  "g2-59": ["瓶フタ入り煮込み", "瓶のフタが入ってる。王冠が並んでる。"],
+  "g2-60": ["紐入り麺", "紐が入ってる。麺と一緒に結ばれてる。"],
+  "g2-61": ["クレヨンスープ", "クレヨンが入ってる。カラフルな棒が溶けてる。"],
+  "g2-62": ["変色牡蠣の煮込み", "牡蠣が灰色に変色してる。汁も灰色。"],
+  "g2-63": ["焦げた黒煮込み", "焦げて炭になってる。全体が真っ黒。"],
+  "g2-64": ["緑の泡スープ", "毒々しい泡だ。大きな泡が湧いてる。"],
+  "g3-01": ["カビチーズケーキ", "カビが生えてる。表面が緑に覆われた。"],
+  "g3-02": ["カビいちご盛り", "カビが生えてる。赤と白緑が混ざる。"],
+  "g3-03": ["カビパン切り", "カビが生えてる。断面まで緑。"],
+  "g3-04": ["灰色寿司", "魚が灰色に変色してる。握りがくすんでる。"],
+  "g3-05": ["青カビチーズ塊", "青カビだらけだ。チーズ全体に斑点。"],
+  "g3-06": ["カビオレンジ半分", "カビが生えてる。断面が緑に変色。"],
+  "g3-07": ["色分離ヨーグルト", "色が分離して変色してる。ピンクとオレンジの斑。"],
+  "g3-08": ["白カビチョコレート", "白カビが生えてる。チョコが白く粉を吹く。"],
+  "g3-09": ["生牛肉ステーキ", "生の牛肉だ。真っ赤な肉に血が滲む。"],
+  "g3-10": ["生鶏むね肉", "生の鶏肉だ。つやつやしたピンクの塊。"],
+  "g3-11": ["生豚肉切り", "生の豚肉だ。薄切りが重なってる。"],
+  "g3-12": ["灰色牡蠣盛り", "牡蠣が灰色に変色してる。殻の中でくすむ。"],
+  "g3-13": ["生魚フィレ", "生の魚の切り身だ。皮付きで汁が滲む。"],
+  "g3-14": ["生ひき肉の皿", "生のひき肉だ。赤い粒が山になってる。"],
+  "g3-15": ["生エビ盛り", "生のエビだ。殻付きで灰色がかってる。"],
+  "g3-16": ["生レバー盛り", "生のレバーだ。濃い赤が光ってる。"],
+  "g3-17": ["緑ゼリー", "毒々しい緑のゼリーだ。蛍光色に透ける。"],
+  "g3-18": ["紫粘液", "毒々しい紫の粘液だ。とろりと盛られてる。"],
+  "g3-19": ["黒粘液", "真っ黒な粘液だ。光を吸い込んでる。"],
+  "g3-20": ["セメント粉", "セメントの粉だ。灰色の山ができてる。"],
+  "g3-21": ["青ゼリーキューブ", "毒々しい青のゼリーだ。四角い塊が光る。"],
+  "g3-22": ["ピンク粘液", "毒々しいピンクの粘液だ。泡立ってる。"],
+  "g3-23": ["白粘液", "白い粘液だ。クリームみたいで違う。"],
+  "g3-24": ["灰色ケーキ", "ケーキが灰色に変色してる。オレンジソースが垂れる。"],
+  "g3-25": ["しなびた青菜", "野菜が茶色く変色してる。葉がくたくた。"],
+  "g3-26": ["青カビポテトサラダ", "青カビが生えてる。ポテサラに緑の斑。"],
+  "g3-27": ["変色コールスロー", "変色してどろどろだ。キャベツが崩れてる。"],
+  "g3-28": ["青カビトマト", "青カビが生えてる。輪切りに白い斑点。"],
+  "g3-29": ["茶色アボカド", "アボカドが茶色く変色してる。種までくすむ。"],
+  "g3-30": ["変色ワカモレ", "茶色く変色してる。緑が濁った茶色に。"],
+  "g3-31": ["濁ったバナナ煮", "汁が灰色に濁ってる。バナナが沈んでる。"],
+  "g3-32": ["変色フルーツサラダ", "果物が変色してる。キウイもくすんでる。"],
+  "g3-33": ["灰まみれアイス", "灰まみれだ。灰色の粉がアイスを覆う。"],
+  "g3-34": ["灰色分離おかゆ", "灰色に変色して分離してる。"],
+  "g3-35": ["カビパンケーキ", "カビが生えてる。焼き色に緑の斑点。"],
+  "g3-36": ["カビドーナツ", "カビが生えてる。輪の表面が灰緑。"],
+  "g3-37": ["ひび割れチーズケーキ", "ひび割れて乾燥してる。表面が割れてる。"],
+  "g3-38": ["カビたカスタード", "カビが生えてる。黄色い表面に緑の点。"],
+  "g3-39": ["固まった牛乳", "牛乳が固まって分離してる。白い塊が浮く。"],
+  "g3-40": ["分離ヨーグルト塊", "固まって分離してる。ぼそぼその塊。"],
+  "g3-41": ["ガラス片サラダ・レタス", "ガラス片が入ってる。葉の間に破片。"],
+  "g3-42": ["小石カレー", "小石が入ってる。石とカレーが半々。"],
+  "g3-43": ["砂まみれサンドイッチ", "砂まみれだ。パンが砂に埋もれてる。"],
+  "g3-44": ["灰色中身サンドイッチ", "中身が灰色に変色してる。はみ出して垂れる。"],
+  "g3-45": ["スポンジケーキと本物スポンジ", "スポンジが混ざってる。緑のスポンジが添えられてる。"],
+  "g3-46": ["チョークと消しゴム", "チョークと消しゴムだ。文房具の盛り合わせ。"],
+  "g3-47": ["石鹸盛り合わせ", "石鹸だ。カラフルな四角が並ぶ。"],
+  "g3-48": ["ロウソク盛り", "ロウソクだ。芯が見える白い塊。"],
+  "g3-49": ["青カビ卵サラダ", "青カビが生えてる。卵サラダに緑の斑。"],
+  "g3-50": ["灰色ツナ", "ツナが灰色に変色してる。ほぐれてくすむ。"],
+  "g3-51": ["青カビマカロニサラダ", "青カビが生えてる。マカロニに緑の塊。"],
+  "g3-52": ["油分離ヨーグルト", "油が浮いて分離してる。黄色い油の池。"],
+  "g3-53": ["カビフムス", "カビが生えてる。表面に黒緑の斑点。"],
+  "g3-54": ["濁りピクルス", "汁が濁って変色してる。キュウリがくすむ。"],
+  "g3-55": ["濁りオリーブ煮込み", "汁が濁って変色してる。オリーブが沈む。"],
+  "g3-56": ["泡立つ野菜スープ", "泡が浮いて変色してる。赤茶色の汁。"],
+  "g3-57": ["灰まみれご飯", "灰まみれだ。白いご飯に黒い灰。"],
+  "g3-58": ["灰色豆煮込み", "豆が灰色に変色してる。汁も灰色。"],
+  "g3-59": ["油浮く豆腐煮込み", "油が浮いて変色してる。豆腐が黄色くくすむ。"],
+  "g3-60": ["カビたミートソース", "カビが生えてる。赤いソースに青い斑。"],
+  "g3-61": ["灰色卵", "卵が灰色に変色してる。殻まで灰色。"],
+  "g3-62": ["カビ餅", "カビが生えてる。白い餅に緑の斑点。"],
+  "g3-63": ["カビせんべい", "カビが生えてる。丸い煎餅に緑の斑。"],
+  "g3-64": ["溶けたメロン", "メロンが変色して溶けてる。汁に浸ってる。"],
+  "g4-01": ["カビラーメン", "緑のカビが浮いてる。麺の半分が緑。"],
+  "g4-02": ["炭化したそぼろ", "焦げて炭になってる。黒い粒々だ。"],
+  "g4-03": ["油分離麻婆豆腐", "油が分離して浮いてる。赤い油が分離。"],
+  "g4-04": ["泥カレー", "泥みたいだ。茶色いどろどろ。"],
+  "g4-05": ["紫うどん", "毒々しい紫の麺だ。太い麺が紫。"],
+  "g4-06": ["藻ラーメン", "藻が繁殖してる。汁が真緑。"],
+  "g4-07": ["真っ黒パスタ", "真っ黒な麺だ。束になって真っ黒。"],
+  "g4-08": ["洗剤泡スープ・緑", "洗剤みたいな泡だ。緑の泡が湧く。"],
+  "g4-09": ["南京錠スープ", "南京錠が入ってる。大きな鍵穴が見える。"],
+  "g4-10": ["温度計入り煮込み", "温度計が入ってる。ガラス棒が何本も。"],
+  "g4-11": ["バネ入り麺", "バネが入ってる。金属の螺旋が麺に混ざる。"],
+  "g4-12": ["プラスチックフォーク麺", "プラスチックが入ってる。フォークとスプーン入り。"],
+  "g4-13": ["小枝と落ち葉の煮込み", "小枝と落ち葉が入ってる。豆と一緒に煮えてる。"],
+  "g4-14": ["炭と灰のスープ", "炭と灰だ。黒い塊と灰色の粉。"],
+  "g4-15": ["機械油スープ", "機械油が浮いてる。虹色の膜が張る。"],
+  "g4-16": ["落ち葉と泥の煮込み", "落ち葉と泥だ。大きな葉が沈む。"],
+  "g4-17": ["生鶏肉スープ", "生の鶏肉だ。ピンクの肉が汁に浮く。"],
+  "g4-18": ["生肉の赤い煮込み", "生の肉だ。真っ赤な塊がごろごろ。"],
+  "g4-19": ["生エビの灰色スープ", "生のエビだ。灰色の汁に沈んでる。"],
+  "g4-20": ["カビペンネグラタン", "カビが生えてる。チーズに緑の斑点。"],
+  "g4-21": ["焦げピザ", "焦げて炭になってる。黒い斑点だらけ。"],
+  "g4-22": ["干からび焼きそば", "麺が変色して干からびてる。ぱさぱさ。"],
+  "g4-23": ["分離卵スープ", "卵が分離して固まってる。オレンジの汁。"],
+  "g4-24": ["変色どろどろ煮込み", "変色してどろどろだ。緑茶色に崩れてる。"],
+  "g4-25": ["ピンク毒スープ", "毒々しいピンクの液体だ。鮮やかすぎる。"],
+  "g4-26": ["青ゼリースープ", "毒々しい青のゼリーだ。汁の中で光る。"],
+  "g4-27": ["白い洗剤泡", "洗剤の泡だ。真っ白な泡で埋まってる。"],
+  "g4-28": ["カビ浮くおかゆ", "カビが生えてる。灰色のおかゆに緑の斑。"],
+  "g4-29": ["黒い砂", "黒い砂だ。細かい粒が山になってる。"],
+  "g4-30": ["干からび煮込み", "干からびたものが浮いてる。茶色い破片。"],
+  "g4-31": ["藻うどん", "藻が繁殖してる。緑の麺がうねる。"],
+  "g4-32": ["カビ浮く灰色煮込み", "カビが生えてる。灰色の塊だらけ。"],
+  "g4-33": ["カビいちごケーキ・三角", "カビが生えてる。クリームが緑に。"],
+  "g4-34": ["カビ桃", "カビが生えてる。桃の断面に白い斑。"],
+  "g4-35": ["中身カビシュークリーム", "中身にカビが生えてる。灰緑のクリーム。"],
+  "g4-36": ["カビメロンパン", "カビが生えてる。格子模様に緑の斑。"],
+  "g4-37": ["灰色クリームティラミス", "クリームが灰色に変色してる。ココアの下が灰色。"],
+  "g4-38": ["カビ浮くプリン", "カビが生えてる。黄色い表面に黒い斑点。"],
+  "g4-39": ["しわしわぶどう", "しわしわに変色してる。粒が萎んでる。"],
+  "g4-40": ["カビレモン", "カビが生えてる。輪切りに白緑の斑。"],
+  "g4-41": ["生カエルの脚盛り", "生のカエルの脚だ。脚が何本も並ぶ。"],
+  "g4-42": ["生ウナギ", "生のウナギだ。長い身が並んでる。"],
+  "g4-43": ["サビ缶イワシ", "缶がサビて油が濁ってる。"],
+  "g4-44": ["灰色サバ", "魚が灰色に変色してる。切り身がくすむ。"],
+  "g4-45": ["生肉団子", "生の肉団子だ。ピンクの玉が並ぶ。"],
+  "g4-46": ["灰色カニ", "カニが灰色に変色してる。殻がくすんでる。"],
+  "g4-47": ["緑に変色したイカ", "緑に変色してる。イカの輪に緑の塊。"],
+  "g4-48": ["生手羽先", "生の手羽先だ。皮がピンクに光る。"],
+  "g4-49": ["土くれ", "土だ。茶色い塊が盛られてる。"],
+  "g4-50": ["分離おかゆ", "表面が分離してどろどろだ。"],
+  "g4-51": ["小石グラス", "小石が入ってる。グラスいっぱいの石。"],
+  "g4-52": ["灰の山", "灰だ。灰色の粉が山になってる。"],
+  "g4-53": ["コンクリート片", "コンクリート片だ。灰色の四角い塊。"],
+  "g4-54": ["絵の具ケーキ", "絵の具まみれだ。カラフルな飛沫。"],
+  "g4-55": ["ラメゼリー", "ラメが入ってる。きらきら光る透明ゼリー。"],
+  "g4-56": ["洗剤泡・白", "洗剤の泡だ。泡で表面が見えない。"],
+  "g4-57": ["カビおにぎり", "カビが生えてる。緑の斑点が付いたおにぎり。"],
+  "g4-58": ["灰色ご飯弁当", "ご飯が灰色に変色してる。弁当箱の中でくすむ。"],
+  "g4-59": ["しわしわ梅煮", "梅がしわしわに変色してる。汁に浸ってる。"],
+  "g4-60": ["表面が緑のたこ焼き", "表面が緑に変色してる。たこ焼きに緑の斑。"],
+  "g4-61": ["カビコロッケ", "カビが生えてる。衣に緑の斑点。"],
+  "g4-62": ["灰色中身サンドイッチ・三角", "中身が灰色に変色してる。断面が灰色。"],
+  "g4-63": ["茶色変色ロールキャベツ", "茶色く変色してどろどろだ。"],
+  "g4-64": ["緑変色餃子", "皮が緑に変色してる。餃子が緑がかってる。"],
+  "x1-01": ["イカスミパエリア・唐辛子", "黒いごはんに赤い唐辛子とエビ。"],
+  "x1-02": ["青いカレー", "青いルーはバタフライピー。白ごはんと野菜。"],
+  "x1-03": ["紫キャベツスープ", "紫色のスープにクリームの渦。"],
+  "x1-04": ["青菜と卵のスープ", "緑の汁に卵黄が浮かぶ。"],
+  "x1-05": ["納豆オムレツ", "黄色いオムレツに納豆と海苔。"],
+  "x1-06": ["ピータン粥", "灰色がかったお粥にピータン。見た目より優しい味。"],
+  "x1-07": ["キムチチゲ・卵入り", "真っ赤な鍋に卵と豆腐。"],
+  "x1-08": ["ふわとろオムライス", "卵がとろけてケチャップが流れる。"],
+  "x1-09": ["竹炭バーガー", "黒いバンズにレタスとトマト。"],
+  "x1-10": ["ビーツディップ", "鮮やかなピンクのディップに豆とナッツ。"],
+  "x1-11": ["わかめのせ白身魚", "白身魚に海藻が山盛り。レモン添え。"],
+  "x1-12": ["バタフライピーゼリー", "青いゼリーと白い豆腐花。花が浮かぶ。"],
+  "x1-13": ["黒ごまアイス・一口", "黒い皿に小さな黒ごまアイス。"],
+  "x1-14": ["抹茶レイヤーケーキ", "緑の層が重なったケーキ。"],
+  "x1-15": ["紫キャベツサラダ", "紫の千切りキャベツにりんご。"],
+  "x1-16": ["黒ごまかき氷", "灰色の氷が山になって溶けてる。"],
+  "x2-01": ["青緑変色ステーキ", "断面が青緑に変色してる。切ると色が違う。"],
+  "x2-02": ["カビ浮く白濁ラーメン", "緑のカビが浮いてる。白い汁に緑の斑。"],
+  "x2-03": ["緑変色卵オムライス", "卵が緑に変色してる。切れ目から緑が見える。"],
+  "x2-04": ["斑点カレーライス", "ご飯に斑点が浮いてる。カレーもくすむ。"],
+  "x2-05": ["青変色唐揚げ", "中が青く変色してる。衣の下が青い。"],
+  "x2-06": ["灰色パテ", "灰色の塊だ。パテみたいで色が悪い。"],
+  "x2-07": ["虹色油味噌汁", "虹色に光る油が浮いてる。味噌汁の表面が虹色。"],
+  "x2-08": ["灰色ハンバーグ", "灰色に変色してる。ソースも灰色。"],
+  "x2-09": ["灰色寿司盛り合わせ", "魚が灰色に変色してる。握り全体がくすむ。"],
+  "x2-10": ["溶けたプリン", "溶けてカラメルが濁ってる。形が崩れてる。"],
+  "x2-11": ["黒変色サラダ", "葉っぱが黒く変色してる。海藻みたいに黒い。"],
+  "x2-12": ["青カビチーズケーキ・いちご", "青カビが生えてる。いちごの横に斑点。"],
+  "x2-13": ["灰色刺身", "刺身が灰色に変色してる。つやがない。"],
+  "x2-14": ["黒ずみフルーツタルト", "果物が黒ずんで変色してる。キウイもくすむ。"],
+  "x2-15": ["泡立つ牛乳グラノーラ", "牛乳が泡立って分離してる。泡だらけ。"],
+  "x2-16": ["粉吹きチョコケーキ", "表面が粉を吹いてる。白い粉がかかったみたい。"],
+  "x3-01": ["泡立つ茶色煮込み", "泡が湧いて濁ってる。茶色い汁が泡立つ。"],
+  "x3-02": ["緑変色肉ステーキ", "肉が緑に変色してる。ソースも緑。"],
+  "x3-03": ["虹色油スープ・野菜", "虹色に光る油が浮いてる。野菜汁の表面が虹色。"],
+  "x3-04": ["黒ずみ野菜煮込み", "野菜が黒ずんで変色してる。葉が真っ黒。"],
+  "x3-05": ["灰色濁りあさり汁", "汁が灰色に濁ってる。あさりが沈む。"],
+  "x3-06": ["灰色焼き魚", "魚が灰色に変色してる。身が崩れてる。"],
+  "x3-07": ["泡浮く豆腐スープ", "泡が浮いて変色してる。豆腐の周りに泡。"],
+  "x3-08": ["灰色ソースパスタ", "ソースが灰色に変色してる。麺に絡む灰色。"],
+  "x3-09": ["どろどろ変色煮込み", "どろどろに変色してる。緑茶色の塊。"],
+  "x3-10": ["泡立つ肉煮込み", "泡が湧いて濁ってる。肉の周りが泡だらけ。"],
+  "x3-11": ["泡浮く野菜スープ", "泡が浮いて汁が濁ってる。ズッキーニが沈む。"],
+  "x3-12": ["カビ生ハム", "カビが生えてる。薄切り肉に白い斑点。"],
+  "x3-13": ["カビサラミ", "カビが生えてる。輪切りに白緑の斑。"],
+  "x3-14": ["青カビだらけチーズ盛り", "青カビだらけだ。チーズ全体が斑点だらけ。"],
+  "x3-15": ["焦げ芽キャベツ", "焦げて炭になってる。芽キャベツが真っ黒。"],
+  "x3-16": ["黒塊ゼリー", "黒い塊が沈んでる。透明ゼリーの中に黒い塊。"],
+};
+DISHES.forEach(function (d) {
+  var info = DISH_INFO[d.src.slice(12, -5)] || ["謎の料理", ""];
+  d.name = info[0]; d.note = info[1];
+});
+
 
 /* dishes the player has actually seen, kept across visits for the 図鑑 */
 var SEEN_KEY = "nazo-no-omise-seen-v1";
@@ -1110,7 +1607,7 @@ function pickDish() {
    dishes. Edible dishes only ever get harmless changes, which also occur
    on inedible ones; and many inedible dishes stay perfectly still, so
    "nothing happened" is never proof of safety. */
-function scheduleEvent(token, dish) {
+function scheduleEvent(token, dish, fogMs) {
   clearTimeout(eventTimerId);
   var harmless = dish.hot ? ["steam", "sink", "flicker", "glint"]
                           : ["sink", "flicker", "glint"];
@@ -1127,7 +1624,7 @@ function scheduleEvent(token, dish) {
       type = harmless[Math.floor(Math.random() * harmless.length)];
     }
   }
-  var delay = 2000 + Math.random() * timeLimit * 0.42; /* while watching */
+  var delay = (fogMs || 2400) + 500 + Math.random() * timeLimit * 0.35; /* after the fog, while watching */
   eventTimerId = setTimeout(function () {
     if (!playing || locked || token !== dishToken) return;
     if (type === "bubbles") {
@@ -1166,15 +1663,22 @@ function nextDish() {
   clearTimeout(eventTimerId);
   dishToken++;
   plateWrap.className = "";
-  /* fog thickness varies a little per dish; the clock runs while it clears */
-  plateWrap.style.setProperty("--fog-time", (2400 + Math.random() * 800) + "ms");
+  /* Fog clears faster early on (about 1.5-1.9s) so new players get to
+     actually look and judge; later it thickens back to 2.4-3.2s.
+     The clock runs while it clears either way. */
+  var fogMs = correct < 3 ? 1500 + Math.random() * 400
+            : correct < 8 ? 2000 + Math.random() * 500
+            : 2400 + Math.random() * 800;
+  plateWrap.style.setProperty("--fog-time", fogMs + "ms");
   void plateWrap.offsetWidth; /* restart serve animation */
   plateWrap.classList.add("serve");
   if (current.hot) plateWrap.classList.add("hot"); /* steam on hot dishes only */
   else plateWrap.classList.add("cold"); /* cold dishes get a sinking mist */
-  var level = Math.floor(correct / 5);
-  timeLimit = Math.max(6000, 10000 - level * 1000); /* 10s early, down to 6s late */
-  scheduleEvent(dishToken, current);
+  /* 11s for the first dishes while the rules sink in, then 10s easing
+     down to 6s late in the run */
+  timeLimit = correct < 3 ? 11000
+            : Math.max(6000, 10000 - Math.floor(correct / 5) * 1000);
+  scheduleEvent(dishToken, current, fogMs);
   sndServe();
 
   /* dish is visible the moment it lands; the clock starts right away */
@@ -1197,22 +1701,27 @@ function tickTimer() {
   timerId = requestAnimationFrame(tickTimer);
 }
 
-function showFeedback(mark, color, text, reason) {
+function showFeedback(mark, color, text, reason, miss) {
   feedback.querySelector(".fb-mark").textContent = mark;
   feedback.querySelector(".fb-mark").style.color = color;
   feedback.querySelector(".fb-score").textContent = text || "";
   feedback.querySelector(".fb-reason").textContent = reason ? reason + "…！" : "";
+  feedback.querySelector(".fb-miss").textContent = miss || "";
   feedback.classList.toggle("has-reason", !!reason);
+  feedback.classList.toggle("has-miss", !!miss);
   feedback.classList.remove("show", "show-long");
   void feedback.offsetWidth;
-  feedback.classList.add(reason ? "show-long" : "show");
+  feedback.classList.add(reason || miss ? "show-long" : "show");
 }
+var lastMissText = "";
 
 function finishPlate(delay) {
   updateHud();
   if (correct >= GOAL) { setTimeout(gameClear, delay); return; }
   if (mistakes >= MAX_MISTAKES) {
-    setTimeout(function () { gameOver("💀", "ミスが3回たまってしまった…"); }, delay);
+    var missReason = lastMissText ? lastMissText + " ミスが3回たまってしまった…"
+                                  : "ミスが3回たまってしまった…";
+    setTimeout(function () { gameOver("💀", missReason); }, delay);
     return;
   }
   setTimeout(nextDish, delay);
@@ -1252,10 +1761,13 @@ function choose(eat) {
     finishPlate(750);
   } else { /* refused something edible: a mistake */
     combo = 0; plates++; mistakes++;
+    lastMissText = "食べれる皿を断ってしまった！";
     plateWrap.classList.add("shake");
-    showFeedback("✕", "#ffb347", mistakes >= MAX_MISTAKES ? "ミス！" : "ミス！ あと" + (MAX_MISTAKES - mistakes) + "回");
+    showFeedback("✕", "#ffb347",
+      mistakes >= MAX_MISTAKES ? "ミス！" : "ミス！ あと" + (MAX_MISTAKES - mistakes) + "回",
+      null, lastMissText);
     sndBad();
-    finishPlate(950);
+    finishPlate(1400);
   }
 }
 
@@ -1265,14 +1777,18 @@ function onTimeout() {
   clearTimeout(eventTimerId);
   btnNo.disabled = true; btnYes.disabled = true;
   combo = 0; plates++; mistakes++;
+  lastMissText = "時間切れ！";
   plateWrap.classList.add("taken");
-  showFeedback("⏰", "#ffb347", mistakes >= MAX_MISTAKES ? "ミス！" : "ミス！ あと" + (MAX_MISTAKES - mistakes) + "回");
+  showFeedback("⏰", "#ffb347",
+    mistakes >= MAX_MISTAKES ? "ミス！" : "ミス！ あと" + (MAX_MISTAKES - mistakes) + "回",
+    null, lastMissText);
   sndBad();
-  finishPlate(800);
+  finishPlate(1400);
 }
 
 function startGame() {
   score = 0; combo = 0; maxCombo = 0; plates = 0; correct = 0; mistakes = 0;
+  lastMissText = "";
   used = []; answerStreak = 0; lastAnswer = null;
   playing = true;
   $("start-screen").classList.add("hidden");
@@ -1468,27 +1984,57 @@ function goTop() {
   $("gameover-screen").classList.add("hidden");
   $("clear-screen").classList.add("hidden");
   $("zukan-screen").classList.add("hidden");
+  closeZukanDetail();
   $("start-screen").classList.remove("hidden");
   timerBar.style.width = "100%";
   timerBar.style.background = "#7dd87d";
   updateCollection();
 }
 
-/* ===== 料理図鑑: only dishes actually seen show their picture ===== */
+/* ===== 料理図鑑: only dishes actually seen show their picture, name
+   and comment. Unseen dishes stay "？" with nothing revealed. ===== */
 var zukanBuilt = false;
+var zukanSeenOnly = false;
 function buildZukan() {
   var grid = $("zukan-grid");
-  DISHES.forEach(function (d) {
+  grid.innerHTML = "";
+  DISHES.forEach(function (d, i) {
     var cell = document.createElement("div");
     cell.className = "zukan-cell";
-    cell.setAttribute("data-key", d.key);
+    cell.setAttribute("data-index", i);
+    grid.appendChild(cell);
+  });
+  zukanBuilt = true;
+}
+function renderZukanCell(cell, d) {
+  var isSeen = !!seen[d.key];
+  cell.className = "zukan-cell" + (isSeen ? " seen" : "");
+  cell.innerHTML = "";
+  cell.style.display = zukanSeenOnly && !isSeen ? "none" : "";
+  if (!isSeen) {
+    /* no name, no picture, no hint: just ？ */
+    cell.removeAttribute("role");
+    cell.removeAttribute("tabindex");
+    cell.removeAttribute("aria-label");
     var q = document.createElement("span");
     q.className = "unknown";
     q.textContent = "？";
     cell.appendChild(q);
-    grid.appendChild(cell);
-  });
-  zukanBuilt = true;
+    return;
+  }
+  var img = document.createElement("img");
+  img.src = d.src;
+  img.alt = d.name;
+  img.loading = "lazy";
+  cell.appendChild(img);
+  var badge = document.createElement("span");
+  badge.className = "zukan-badge " + (d.edible ? "ok" : "ng");
+  badge.textContent = d.edible ? "○" : "✕";
+  badge.setAttribute("aria-hidden", "true");
+  cell.appendChild(badge);
+  cell.setAttribute("role", "button");
+  cell.setAttribute("tabindex", "0");
+  cell.setAttribute("aria-label", d.name + "（" + (d.edible ? "食べれる" : "食べれない") + "）の詳細を見る");
 }
 function updateCollection() {
   var n = seenCount(), total = DISHES.length;
@@ -1496,20 +2042,33 @@ function updateCollection() {
   $("zukan-btn-count").textContent = n + " / " + total;
   $("zukan-rate").innerHTML = "収集率 <b>" + n + " / " + total + "</b>（" + pct + "%）";
   $("zukan-bar").style.width = (total ? n / total * 100 : 0) + "%";
+  $("zukan-show-all").setAttribute("aria-pressed", zukanSeenOnly ? "false" : "true");
+  $("zukan-show-seen").setAttribute("aria-pressed", zukanSeenOnly ? "true" : "false");
+  $("zukan-empty").classList.toggle("show", zukanSeenOnly && n === 0);
   if (!zukanBuilt) return;
   var cells = $("zukan-grid").children;
-  for (var i = 0; i < cells.length; i++) {
-    var d = DISHES[i];
-    if (seen[d.key] && !cells[i].classList.contains("seen")) {
-      cells[i].classList.add("seen");
-      cells[i].innerHTML = "";
-      var img = document.createElement("img");
-      img.src = d.src;
-      img.alt = "見た料理";
-      img.loading = "lazy";
-      cells[i].appendChild(img);
-    }
-  }
+  for (var i = 0; i < cells.length; i++) renderZukanCell(cells[i], DISHES[i]);
+}
+function openZukanDetail(d) {
+  if (!seen[d.key]) return; /* undiscovered dishes stay secret */
+  var img = $("zukan-detail-img");
+  img.src = d.src;
+  img.alt = d.name;
+  $("zukan-detail-name").textContent = d.name;
+  var verdict = $("zukan-detail-verdict");
+  verdict.textContent = d.edible ? "○ 食べれる" : "✕ 食べれない";
+  verdict.className = d.edible ? "ok" : "ng";
+  verdict.id = "zukan-detail-verdict";
+  $("zukan-detail-note").textContent = d.note;
+  $("zukan-detail").classList.remove("hidden");
+  $("zukan-detail-close").focus();
+}
+function closeZukanDetail() {
+  $("zukan-detail").classList.add("hidden");
+}
+function setZukanSeenOnly(only) {
+  zukanSeenOnly = only;
+  updateCollection();
 }
 function openZukan() {
   if (!zukanBuilt) buildZukan();
@@ -1517,6 +2076,26 @@ function openZukan() {
   $("zukan-screen").classList.remove("hidden");
   $("zukan-screen").scrollTop = 0;
 }
+$("zukan-grid").addEventListener("click", function (e) {
+  var cell = e.target.closest ? e.target.closest(".zukan-cell") : null;
+  if (!cell) return;
+  var d = DISHES[Number(cell.getAttribute("data-index"))];
+  if (d) openZukanDetail(d);
+});
+$("zukan-grid").addEventListener("keydown", function (e) {
+  if (e.key !== "Enter" && e.key !== " ") return;
+  var cell = e.target.closest ? e.target.closest(".zukan-cell.seen") : null;
+  if (!cell) return;
+  e.preventDefault();
+  var d = DISHES[Number(cell.getAttribute("data-index"))];
+  if (d) openZukanDetail(d);
+});
+$("zukan-show-all").addEventListener("click", function () { setZukanSeenOnly(false); });
+$("zukan-show-seen").addEventListener("click", function () { setZukanSeenOnly(true); });
+$("zukan-detail-close").addEventListener("click", closeZukanDetail);
+$("zukan-detail").addEventListener("click", function (e) {
+  if (e.target === $("zukan-detail")) closeZukanDetail();
+});
 
 btnYes.addEventListener("click", function () { choose(true); });
 btnNo.addEventListener("click", function () { choose(false); });
@@ -1532,6 +2111,10 @@ $("gameover-save-btn").addEventListener("click", saveShareImage);
 $("clear-save-btn").addEventListener("click", saveShareImage);
 $("zukan-back").addEventListener("click", goTop);
 document.addEventListener("keydown", function (e) {
+  if (!$("zukan-detail").classList.contains("hidden")) {
+    if (e.key === "Escape") closeZukanDetail();
+    return;
+  }
   if (!$("zukan-screen").classList.contains("hidden")) {
     if (e.key === "Escape") goTop();
     return;
